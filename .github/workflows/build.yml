@@ -6,6 +6,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q Kalkulyator.zip
+      - run: |
+          F=Kalkulyator/app/src/main/java/com/calc/simple/MainActivity.kt
+          sed -i '/^import kotlin.math.rint$/d' $F
+          sed -i 's/d == rint(d)/d == Math.rint(d)/' $F
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
