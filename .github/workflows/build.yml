@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q Kalkulyator_v7.zip
+      - run: unzip -q Kalkulyator_v8.zip
       - run: |
           F=Kalkulyator/app/src/main/java/com/calc/simple/MainActivity.kt
           sed -i '/^import kotlin.math.rint$/d' $F
