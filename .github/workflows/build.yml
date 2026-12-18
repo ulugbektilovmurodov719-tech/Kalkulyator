@@ -1,5 +1,4 @@
-
-name: Build Kinokom APK
+name: Build Claude APK
 
 on:
   workflow_dispatch:
@@ -9,37 +8,38 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-
     steps:
       - uses: actions/checkout@v4
 
       - name: Extract project
-        run: |
-          unzip -o "Kinokom_GitHub_APK (1).zip" -d .
- 
+        run: unzip -o "$(ls claude-3d-apk*.zip | head -n 1)" -d .
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Accept licenses
-        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+      - name: Install
+        run: npm install
+        working-directory: claude-3d
 
-      - name: Install SDK
-        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Prepare web files
+        run: npm run prepare-web
+        working-directory: claude-3d
 
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+      - name: Add Android
+        run: npx cap add android && npx cap sync android
+        working-directory: claude-3d
 
       - name: Build APK
-        run: gradle -p android-app assembleDebug
+        run: chmod +x gradlew && ./gradlew assembleDebug
+        working-directory: claude-3d/android
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Kinokom-APK
-          path: android-app/app/build/outputs/apk/debug/*.apk
-  
+          name: Claude-APK
+          path: claude-3d/android/app/build/outputs/apk/debug/app-debug.apk 
